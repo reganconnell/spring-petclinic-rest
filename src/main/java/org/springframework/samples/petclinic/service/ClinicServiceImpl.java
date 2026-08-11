@@ -46,6 +46,8 @@ public class ClinicServiceImpl implements ClinicService {
     private final VisitRepository visitRepository;
     private final SpecialtyRepository specialtyRepository;
     private final PetTypeRepository petTypeRepository;
+    private final VaccineTypeRepository vaccineTypeRepository;
+    private final VaccinationRepository vaccinationRepository;
 
     public ClinicServiceImpl(
         PetRepository petRepository,
@@ -53,13 +55,17 @@ public class ClinicServiceImpl implements ClinicService {
         OwnerRepository ownerRepository,
         VisitRepository visitRepository,
         SpecialtyRepository specialtyRepository,
-        PetTypeRepository petTypeRepository) {
+        PetTypeRepository petTypeRepository,
+        VaccineTypeRepository vaccineTypeRepository,
+        VaccinationRepository vaccinationRepository) {
         this.petRepository = petRepository;
         this.vetRepository = vetRepository;
         this.ownerRepository = ownerRepository;
         this.visitRepository = visitRepository;
         this.specialtyRepository = specialtyRepository;
         this.petTypeRepository = petTypeRepository;
+        this.vaccineTypeRepository = vaccineTypeRepository;
+        this.vaccinationRepository = vaccinationRepository;
     }
 
     @Override
@@ -252,6 +258,74 @@ public class ClinicServiceImpl implements ClinicService {
     @Transactional(readOnly = true)
     public List<Specialty> findSpecialtiesByNameIn(Set<String> names) {
         return findEntityById(() -> specialtyRepository.findSpecialtiesByNameIn(names));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public VaccineType findVaccineTypeById(int vaccineTypeId) {
+        return findEntityById(() -> vaccineTypeRepository.findById(vaccineTypeId));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Collection<VaccineType> findAllVaccineTypes() throws DataAccessException {
+        return vaccineTypeRepository.findAll();
+    }
+
+    @Override
+    @Transactional
+    public void saveVaccineType(VaccineType vaccineType) throws DataAccessException {
+        vaccineTypeRepository.save(vaccineType);
+    }
+
+    @Override
+    @Transactional
+    public void deleteVaccineType(VaccineType vaccineType) throws DataAccessException {
+        vaccineTypeRepository.delete(vaccineType);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Collection<Vaccination> findVaccinationsByPetId(int petId) {
+        return vaccinationRepository.findByPetId(petId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Collection<Vaccination> findVaccinationsByVaccineTypeId(int vaccineTypeId) {
+        return vaccinationRepository.findByVaccineTypeId(vaccineTypeId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Vaccination findVaccinationById(int vaccinationId) throws DataAccessException {
+        return findEntityById(() -> vaccinationRepository.findById(vaccinationId));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Collection<Vaccination> findAllVaccinations() throws DataAccessException {
+        return vaccinationRepository.findAll();
+    }
+
+    @Override
+    @Transactional
+    public void saveVaccination(Vaccination vaccination) throws DataAccessException {
+        if (vaccination.getVaccineType() != null && vaccination.getVaccineType().getId() != null) {
+            VaccineType vaccineType = findVaccineTypeById(vaccination.getVaccineType().getId());
+            vaccination.setVaccineType(vaccineType);
+            if (vaccination.getNextDueDate() == null && vaccination.getDate() != null
+                && vaccineType != null && vaccineType.getDefaultIntervalMonths() != null) {
+                vaccination.setNextDueDate(vaccination.getDate().plusMonths(vaccineType.getDefaultIntervalMonths()));
+            }
+        }
+        vaccinationRepository.save(vaccination);
+    }
+
+    @Override
+    @Transactional
+    public void deleteVaccination(Vaccination vaccination) throws DataAccessException {
+        vaccinationRepository.delete(vaccination);
     }
 
     private <T> T findEntityById(Supplier<T> supplier) {

@@ -227,6 +227,7 @@ public class JdbcOwnerRepositoryImpl implements OwnerRepository {
             	visitParams.put("id", visit.getId());
             	this.namedParameterJdbcTemplate.update("DELETE FROM visits WHERE id=:id", visitParams);
             }
+            this.namedParameterJdbcTemplate.update("DELETE FROM vaccinations WHERE pet_id=:id", petParams);
             this.namedParameterJdbcTemplate.update("DELETE FROM pets WHERE id=:id", petParams);
         }
         this.namedParameterJdbcTemplate.update("DELETE FROM owners WHERE id=:id", ownerParams);

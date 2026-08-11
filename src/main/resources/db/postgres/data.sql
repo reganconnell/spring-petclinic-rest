@@ -58,3 +58,16 @@ WHERE NOT EXISTS (SELECT * FROM users WHERE username='admin');
 INSERT INTO roles (username, role) SELECT 'admin', 'ROLE_OWNER_ADMIN' WHERE NOT EXISTS (SELECT * FROM roles WHERE id=1);
 INSERT INTO roles (username, role) SELECT 'admin', 'ROLE_VET_ADMIN' WHERE NOT EXISTS (SELECT * FROM roles WHERE id=2);
 INSERT INTO roles (username, role) SELECT'admin', 'ROLE_ADMIN' WHERE NOT EXISTS (SELECT * FROM roles WHERE id=3);
+
+-- Insert Vaccine Types
+INSERT INTO vaccine_types (name, default_interval_months) VALUES
+('Rabies', 12),
+('DHPP', 12),
+('FVRCP', 12),
+('Bordetella', 6);
+
+-- Insert Vaccinations
+INSERT INTO vaccinations (pet_id, vaccine_type_id, vaccination_date, next_due_date) VALUES
+(7, 1, '2024-01-15', '2025-01-15'),
+(8, 1, '2023-06-01', '2024-06-01'),
+(1, 3, '2025-03-01', '2026-03-01');

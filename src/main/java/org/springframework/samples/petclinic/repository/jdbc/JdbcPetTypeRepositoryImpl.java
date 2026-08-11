@@ -136,6 +136,7 @@ public class JdbcPetTypeRepositoryImpl implements PetTypeRepository {
 	        	visitParams.put("id", visit.getId());
 	        	this.namedParameterJdbcTemplate.update("DELETE FROM visits WHERE id=:id", visitParams);
 	        }
+	        this.namedParameterJdbcTemplate.update("DELETE FROM vaccinations WHERE pet_id=:id", petParams);
 	        this.namedParameterJdbcTemplate.update("DELETE FROM pets WHERE id=:id", petParams);
         }
         this.namedParameterJdbcTemplate.update("DELETE FROM types WHERE id=:id", pettypeParams);
