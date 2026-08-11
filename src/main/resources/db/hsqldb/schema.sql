@@ -65,6 +65,25 @@ CREATE TABLE visits (
 ALTER TABLE visits ADD CONSTRAINT fk_visits_pets FOREIGN KEY (pet_id) REFERENCES pets (id);
 CREATE INDEX visits_pet_id ON visits (pet_id);
 
+
+CREATE TABLE vaccine_types (
+  id INTEGER IDENTITY PRIMARY KEY,
+  name VARCHAR(80) NOT NULL,
+  default_interval_months INTEGER NOT NULL
+);
+CREATE INDEX vaccine_types_name ON vaccine_types (name);
+
+CREATE TABLE vaccinations (
+  id INTEGER IDENTITY PRIMARY KEY,
+  pet_id INTEGER NOT NULL,
+  vaccine_type_id INTEGER NOT NULL,
+  vaccination_date DATE,
+  next_due_date DATE
+);
+ALTER TABLE vaccinations ADD CONSTRAINT fk_vaccinations_pets FOREIGN KEY (pet_id) REFERENCES pets (id);
+ALTER TABLE vaccinations ADD CONSTRAINT fk_vaccinations_vaccine_types FOREIGN KEY (vaccine_type_id) REFERENCES vaccine_types (id);
+CREATE INDEX vaccinations_pet_id ON vaccinations (pet_id);
+
 CREATE  TABLE users (
   username    VARCHAR(20) NOT NULL ,
   password    VARCHAR(60) NOT NULL ,

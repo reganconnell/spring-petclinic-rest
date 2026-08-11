@@ -83,6 +83,7 @@ public class JpaPetTypeRepositoryImpl implements PetTypeRepository {
 			for (Visit visit : visits){
 				this.em.createQuery("DELETE FROM Visit visit WHERE id=" + visit.getId()).executeUpdate();
 			}
+			this.em.createQuery("DELETE FROM Vaccination vaccination WHERE pet.id=" + pet.getId()).executeUpdate();
 			this.em.createQuery("DELETE FROM Pet pet WHERE id=" + pet.getId()).executeUpdate();
 		}
 		this.em.createQuery("DELETE FROM PetType pettype WHERE id=" + petTypeId).executeUpdate();

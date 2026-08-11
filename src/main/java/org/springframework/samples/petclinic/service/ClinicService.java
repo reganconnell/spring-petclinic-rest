@@ -26,6 +26,8 @@ import org.springframework.samples.petclinic.model.Owner;
 import org.springframework.samples.petclinic.model.Pet;
 import org.springframework.samples.petclinic.model.PetType;
 import org.springframework.samples.petclinic.model.Specialty;
+import org.springframework.samples.petclinic.model.Vaccination;
+import org.springframework.samples.petclinic.model.VaccineType;
 import org.springframework.samples.petclinic.model.Vet;
 import org.springframework.samples.petclinic.model.Visit;
 
@@ -71,4 +73,16 @@ public interface ClinicService {
 	void deleteSpecialty(Specialty specialty) throws DataAccessException;
 
     List<Specialty> findSpecialtiesByNameIn(Set<String> names) throws DataAccessException;
+
+    VaccineType findVaccineTypeById(int vaccineTypeId);
+    Collection<VaccineType> findAllVaccineTypes() throws DataAccessException;
+    void saveVaccineType(VaccineType vaccineType) throws DataAccessException;
+    void deleteVaccineType(VaccineType vaccineType) throws DataAccessException;
+
+    Collection<Vaccination> findVaccinationsByPetId(int petId);
+    Collection<Vaccination> findVaccinationsByVaccineTypeId(int vaccineTypeId);
+    Vaccination findVaccinationById(int vaccinationId) throws DataAccessException;
+    Collection<Vaccination> findAllVaccinations() throws DataAccessException;
+    void saveVaccination(Vaccination vaccination) throws DataAccessException;
+    void deleteVaccination(Vaccination vaccination) throws DataAccessException;
 }

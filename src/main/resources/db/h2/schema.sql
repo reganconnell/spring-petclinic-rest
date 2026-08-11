@@ -59,6 +59,25 @@ CREATE TABLE IF NOT EXISTS visits (
   FOREIGN KEY (pet_id) REFERENCES pets(id) ON DELETE CASCADE
 );
 
+
+CREATE TABLE IF NOT EXISTS vaccine_types (
+  id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  name VARCHAR(80) NOT NULL,
+  default_interval_months INTEGER NOT NULL
+);
+
+CREATE INDEX idx_vaccine_types_name ON vaccine_types(name);
+
+CREATE TABLE IF NOT EXISTS vaccinations (
+  id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  pet_id INTEGER NOT NULL,
+  vaccine_type_id INTEGER NOT NULL,
+  vaccination_date DATE NOT NULL,
+  next_due_date DATE NOT NULL,
+  FOREIGN KEY (pet_id) REFERENCES pets(id) ON DELETE CASCADE,
+  FOREIGN KEY (vaccine_type_id) REFERENCES vaccine_types(id)
+);
+
 CREATE TABLE IF NOT EXISTS users (
   username VARCHAR(20) NOT NULL PRIMARY KEY,
   password VARCHAR(255) NOT NULL,

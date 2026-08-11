@@ -58,3 +58,16 @@ INSERT INTO users(username, password, enabled) VALUES
 INSERT INTO roles (username, role) VALUES ('admin', 'ROLE_OWNER_ADMIN');
 INSERT INTO roles (username, role) VALUES ('admin', 'ROLE_VET_ADMIN');
 INSERT INTO roles (username, role) VALUES ('admin', 'ROLE_ADMIN');
+
+-- Insert Vaccine Types
+INSERT INTO vaccine_types (name, default_interval_months) VALUES
+('Rabies', 12),
+('DHPP', 12),
+('FVRCP', 12),
+('Bordetella', 6);
+
+-- Insert Vaccinations
+INSERT INTO vaccinations (pet_id, vaccine_type_id, vaccination_date, next_due_date) VALUES
+(7, 1, '2024-01-15', '2025-01-15'),
+(8, 1, '2023-06-01', '2024-06-01'),
+(1, 3, '2025-03-01', '2026-03-01');

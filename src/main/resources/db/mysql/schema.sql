@@ -54,6 +54,23 @@ CREATE TABLE IF NOT EXISTS visits (
   FOREIGN KEY (pet_id) REFERENCES pets(id)
 ) engine=InnoDB;
 
+
+CREATE TABLE IF NOT EXISTS vaccine_types (
+  id INT(4) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(80) NOT NULL,
+  default_interval_months INT NOT NULL
+) engine=InnoDB;
+
+CREATE TABLE IF NOT EXISTS vaccinations (
+  id INT(4) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  pet_id INT(4) UNSIGNED NOT NULL,
+  vaccine_type_id INT(4) UNSIGNED NOT NULL,
+  vaccination_date DATE,
+  next_due_date DATE,
+  FOREIGN KEY (pet_id) REFERENCES pets(id),
+  FOREIGN KEY (vaccine_type_id) REFERENCES vaccine_types(id)
+) engine=InnoDB;
+
 CREATE TABLE IF NOT EXISTS users (
   username VARCHAR(20) NOT NULL ,
   password VARCHAR(60) NOT NULL ,

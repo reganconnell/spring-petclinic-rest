@@ -16,7 +16,7 @@ import java.util.Collection;
 /**
  * Map Pet & PetDto using mapstruct
  */
-@Mapper(uses = VisitMapper.class)
+@Mapper(uses = {VisitMapper.class, VaccinationMapper.class})
 public interface PetMapper {
 
     @Mapping(source = "owner.id", target = "ownerId")
@@ -32,6 +32,7 @@ public interface PetMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "owner", ignore = true)
     @Mapping(target = "visits", ignore = true)
+    @Mapping(target = "vaccinations", ignore = true)
     Pet toPet(PetFieldsDto petFieldsDto);
 
     PetTypeDto toPetTypeDto(PetType petType);

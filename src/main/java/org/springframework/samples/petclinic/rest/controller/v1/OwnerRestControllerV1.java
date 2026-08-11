@@ -24,15 +24,20 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.samples.petclinic.mapper.OwnerMapper;
 import org.springframework.samples.petclinic.mapper.PetMapper;
+import org.springframework.samples.petclinic.mapper.VaccinationMapper;
 import org.springframework.samples.petclinic.mapper.VisitMapper;
 import org.springframework.samples.petclinic.model.Owner;
 import org.springframework.samples.petclinic.model.Pet;
+import org.springframework.samples.petclinic.model.Vaccination;
+import org.springframework.samples.petclinic.model.VaccineType;
 import org.springframework.samples.petclinic.model.Visit;
 import org.springframework.samples.petclinic.rest.api.OwnersApi;
 import org.springframework.samples.petclinic.rest.dto.OwnerDto;
 import org.springframework.samples.petclinic.rest.dto.OwnerFieldsDto;
 import org.springframework.samples.petclinic.rest.dto.PetDto;
 import org.springframework.samples.petclinic.rest.dto.PetFieldsDto;
+import org.springframework.samples.petclinic.rest.dto.VaccinationDto;
+import org.springframework.samples.petclinic.rest.dto.VaccinationFieldsDto;
 import org.springframework.samples.petclinic.rest.dto.VisitDto;
 import org.springframework.samples.petclinic.rest.dto.VisitFieldsDto;
 import org.springframework.samples.petclinic.service.ClinicService;
@@ -61,14 +66,18 @@ public class OwnerRestControllerV1 implements OwnersApi {
 
     private final VisitMapper visitMapper;
 
+    private final VaccinationMapper vaccinationMapper;
+
     public OwnerRestControllerV1(ClinicService clinicService,
                                  OwnerMapper ownerMapper,
                                  PetMapper petMapper,
-                                 VisitMapper visitMapper) {
+                                 VisitMapper visitMapper,
+                                 VaccinationMapper vaccinationMapper) {
         this.clinicService = clinicService;
         this.ownerMapper = ownerMapper;
         this.petMapper = petMapper;
         this.visitMapper = visitMapper;
+        this.vaccinationMapper = vaccinationMapper;
     }
 
     @PreAuthorize("hasRole(@roles.OWNER_ADMIN)")
@@ -185,6 +194,25 @@ public class OwnerRestControllerV1 implements OwnersApi {
         headers.setLocation(UriComponentsBuilder.newInstance().path("/api/visits/{id}")
             .buildAndExpand(visit.getId()).toUri());
         return new ResponseEntity<>(visitDto, headers, HttpStatus.CREATED);
+    }
+
+    @PreAuthorize("hasRole(@roles.OWNER_ADMIN)")
+    @Override
+    public ResponseEntity<VaccinationDto> addVaccinationToOwner(Integer ownerId, Integer petId, VaccinationFieldsDto vaccinationFieldsDto) {
+        HttpHeaders headers = new HttpHeaders();
+        Vaccination vaccination = vaccinationMapper.toVaccination(vaccinationFieldsDto);
+        Pet pet = new Pet();
+        pet.setId(petId);
+        vaccination.setPet(pet);
+        if (vaccinationFieldsDto.getVaccineType() != null && vaccinationFieldsDto.getVaccineType().getId() != null) {
+            VaccineType vaccineType = this.clinicService.findVaccineTypeById(vaccinationFieldsDto.getVaccineType().getId());
+            vaccination.setVaccineType(vaccineType);
+        }
+        this.clinicService.saveVaccination(vaccination);
+        VaccinationDto vaccinationDto = vaccinationMapper.toVaccinationDto(vaccination);
+        headers.setLocation(UriComponentsBuilder.newInstance().path("/api/vaccinations/{id}")
+            .buildAndExpand(vaccination.getId()).toUri());
+        return new ResponseEntity<>(vaccinationDto, headers, HttpStatus.CREATED);
     }
 
 

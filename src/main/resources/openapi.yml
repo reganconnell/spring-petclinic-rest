@@ -29,6 +29,10 @@ tags:
     description: Endpoints related to pet types.
   - name: specialties
     description: Endpoints related to vet specialties.
+  - name: vaccinetypes
+    description: Endpoints related to vaccine types.
+  - name: vaccinations
+    description: Endpoints related to pet vaccinations.
 paths:
   /oops:
     get:
@@ -565,6 +569,64 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Visit'
+        400:
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        404:
+          description: Pet not found for this owner.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        500:
+          description: Server error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+  /owners/{ownerId}/pets/{petId}/vaccinations:
+    post:
+      tags:
+        - owners
+      operationId: addVaccinationToOwner
+      summary: Adds a vaccination
+      description: Records a new vaccination for a pet.
+      parameters:
+        - name: ownerId
+          in: path
+          description: The ID of the pet owner.
+          required: true
+          schema:
+            type: integer
+            format: int32
+            minimum: 0
+            example: 1
+        - name: petId
+          in: path
+          description: The ID of the pet.
+          required: true
+          schema:
+            type: integer
+            format: int32
+            minimum: 0
+            example: 1
+      requestBody:
+        description: The details of the new vaccination.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VaccinationFields'
+        required: true
+      responses:
+        201:
+          description: The vaccination was successfully added.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vaccination'
         400:
           description: Bad request.
           content:
@@ -1895,6 +1957,370 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ProblemDetail'
+  /vaccinetypes:
+    get:
+      tags:
+        - vaccinetypes
+      operationId: listVaccineTypes
+      summary: Lists vaccine types
+      description: Returns an array of vaccine types.
+      responses:
+        200:
+          description: Vaccine types found and returned.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/VaccineType'
+        404:
+          description: Vaccine types not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        500:
+          description: Server error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+    post:
+      tags:
+        - vaccinetypes
+      operationId: addVaccineType
+      summary: Create a vaccine type
+      description: Creates a vaccine type.
+      requestBody:
+        description: The vaccine type
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VaccineTypeFields'
+        required: true
+      responses:
+        201:
+          description: Vaccine type created successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VaccineType'
+        400:
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        500:
+          description: Server error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+  /vaccinetypes/{vaccineTypeId}:
+    get:
+      tags:
+        - vaccinetypes
+      operationId: getVaccineType
+      summary: Get a vaccine type by ID
+      description: Returns the vaccine type or a 404 error.
+      parameters:
+        - name: vaccineTypeId
+          in: path
+          description: The ID of the vaccine type.
+          required: true
+          schema:
+            type: integer
+            format: int32
+            minimum: 0
+            example: 1
+      responses:
+        200:
+          description: Vaccine type details found and returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VaccineType'
+        404:
+          description: Vaccine type not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        500:
+          description: Server error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+    put:
+      tags:
+        - vaccinetypes
+      operationId: updateVaccineType
+      summary: Update a vaccine type by ID
+      description: Updates the vaccine type or returns a 404 error.
+      parameters:
+        - name: vaccineTypeId
+          in: path
+          description: The ID of the vaccine type.
+          required: true
+          schema:
+            type: integer
+            format: int32
+            minimum: 0
+            example: 1
+      requestBody:
+        description: The vaccine type
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VaccineType'
+        required: true
+      responses:
+        204:
+          description: Vaccine type updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VaccineType'
+        400:
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        404:
+          description: Vaccine type not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        500:
+          description: Server error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+    delete:
+      tags:
+        - vaccinetypes
+      operationId: deleteVaccineType
+      summary: Delete a vaccine type by ID
+      description: Deletes the vaccine type if it is not in use.
+      parameters:
+        - name: vaccineTypeId
+          in: path
+          description: The ID of the vaccine type.
+          required: true
+          schema:
+            type: integer
+            format: int32
+            minimum: 0
+            example: 1
+      responses:
+        204:
+          description: Vaccine type deleted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VaccineType'
+        400:
+          description: Vaccine type is in use and cannot be deleted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        404:
+          description: Vaccine type not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        500:
+          description: Server error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+  /vaccinations:
+    get:
+      tags:
+        - vaccinations
+      operationId: listVaccinations
+      summary: Lists vaccinations
+      description: Returns an array of vaccinations.
+      responses:
+        200:
+          description: Vaccinations found and returned.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Vaccination'
+        404:
+          description: Vaccinations not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        500:
+          description: Server error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+    post:
+      tags:
+        - vaccinations
+      operationId: addVaccination
+      summary: Create a vaccination
+      description: Creates a vaccination.
+      requestBody:
+        description: The vaccination
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Vaccination'
+        required: true
+      responses:
+        201:
+          description: Vaccination created successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vaccination'
+        400:
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        500:
+          description: Server error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+  /vaccinations/{vaccinationId}:
+    get:
+      tags:
+        - vaccinations
+      operationId: getVaccination
+      summary: Get a vaccination by ID
+      description: Returns the vaccination or a 404 error.
+      parameters:
+        - name: vaccinationId
+          in: path
+          description: The ID of the vaccination.
+          required: true
+          schema:
+            type: integer
+            format: int32
+            minimum: 0
+            example: 1
+      responses:
+        200:
+          description: Vaccination details found and returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vaccination'
+        404:
+          description: Vaccination not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        500:
+          description: Server error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+    put:
+      tags:
+        - vaccinations
+      operationId: updateVaccination
+      summary: Update a vaccination by ID
+      description: Updates the vaccination or returns a 404 error.
+      parameters:
+        - name: vaccinationId
+          in: path
+          description: The ID of the vaccination.
+          required: true
+          schema:
+            type: integer
+            format: int32
+            minimum: 0
+            example: 1
+      requestBody:
+        description: The vaccination
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VaccinationFields'
+        required: true
+      responses:
+        204:
+          description: Vaccination updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vaccination'
+        400:
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        404:
+          description: Vaccination not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        500:
+          description: Server error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+    delete:
+      tags:
+        - vaccinations
+      operationId: deleteVaccination
+      summary: Delete a vaccination by ID
+      description: Deletes the vaccination or returns a 404 error.
+      parameters:
+        - name: vaccinationId
+          in: path
+          description: The ID of the vaccination.
+          required: true
+          schema:
+            type: integer
+            format: int32
+            minimum: 0
+            example: 1
+      responses:
+        204:
+          description: Vaccination deleted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vaccination'
+        404:
+          description: Vaccination not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        500:
+          description: Server error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
 components:
   schemas:
     ProblemDetail:
@@ -2205,10 +2631,18 @@ components:
               items:
                 $ref: '#/components/schemas/Visit'
               readOnly: true
+            vaccinations:
+              title: Vaccinations
+              description: Vaccination history for this pet.
+              type: array
+              items:
+                $ref: '#/components/schemas/Vaccination'
+              readOnly: true
           required:
             - id
             - type
             - visits
+            - vaccinations
     VetFields:
       title: VetFields
       description: Editable fields of a veterinarian.
@@ -2381,3 +2815,101 @@ components:
           example: admin
       required:
         - name
+
+    VaccineTypeFields:
+      title: VaccineType fields
+      description: Editable fields of a vaccine type.
+      type: object
+      properties:
+        name:
+          title: Name
+          description: The name of the vaccine type.
+          type: string
+          maxLength: 80
+          minLength: 1
+          example: Rabies
+        defaultIntervalMonths:
+          title: Default interval months
+          description: Suggested months until the next dose is due.
+          type: integer
+          format: int32
+          minimum: 1
+          example: 12
+      required:
+        - name
+        - defaultIntervalMonths
+    VaccineType:
+      title: Vaccine type
+      description: A vaccine offered by the clinic.
+      allOf:
+        - $ref: '#/components/schemas/VaccineTypeFields'
+        - type: object
+          properties:
+            id:
+              title: ID
+              description: The ID of the vaccine type.
+              type: integer
+              format: int32
+              minimum: 0
+              example: 1
+          required:
+            - id
+    VaccinationStatus:
+      title: Vaccination status
+      description: Due status relative to the next due date.
+      type: string
+      enum:
+        - OVERDUE
+        - DUE_SOON
+        - UP_TO_DATE
+    VaccinationFields:
+      title: Vaccination fields
+      description: Editable fields of a vaccination.
+      type: object
+      properties:
+        date:
+          title: Date
+          description: The date the vaccine was given.
+          type: string
+          format: date
+          example: '2024-01-15'
+        nextDueDate:
+          title: Next due date
+          description: When the vaccine is next due. Suggested from the vaccine type if omitted.
+          type: string
+          format: date
+          example: '2025-01-15'
+        vaccineType:
+          $ref: '#/components/schemas/VaccineType'
+      required:
+        - date
+        - vaccineType
+    Vaccination:
+      title: Vaccination
+      description: A vaccination administered to a pet.
+      allOf:
+        - $ref: '#/components/schemas/VaccinationFields'
+        - type: object
+          properties:
+            id:
+              title: ID
+              description: The ID of the vaccination.
+              type: integer
+              format: int32
+              minimum: 0
+              example: 1
+              readOnly: true
+            petId:
+              title: Pet ID
+              description: The ID of the pet.
+              type: integer
+              format: int32
+              minimum: 0
+              example: 1
+            status:
+              allOf:
+                - $ref: '#/components/schemas/VaccinationStatus'
+              readOnly: true
+          required:
+            - id
+            - petId

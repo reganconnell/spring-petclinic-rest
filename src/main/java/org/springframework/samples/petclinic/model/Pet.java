@@ -45,6 +45,9 @@ public class Pet extends NamedEntity {
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "pet", fetch = FetchType.EAGER)
     private Set<Visit> visits;
 
+    @OneToMany(cascade = CascadeType.ALL, mappedBy = "pet", fetch = FetchType.EAGER)
+    private Set<Vaccination> vaccinations;
+
     public LocalDate getBirthDate() {
         return this.birthDate;
     }
@@ -93,6 +96,32 @@ public class Pet extends NamedEntity {
     public void addVisit(Visit visit) {
         getVisitsInternal().add(visit);
         visit.setPet(this);
+    }
+
+    protected Set<Vaccination> getVaccinationsInternal() {
+        if (this.vaccinations == null) {
+            this.vaccinations = new HashSet<>();
+        }
+        return this.vaccinations;
+    }
+
+    protected void setVaccinationsInternal(Set<Vaccination> vaccinations) {
+        this.vaccinations = vaccinations;
+    }
+
+    public List<Vaccination> getVaccinations() {
+        List<Vaccination> sorted = new ArrayList<>(getVaccinationsInternal());
+        sorted.sort(Comparator.comparing(Vaccination::getDate, Comparator.nullsLast(Comparator.naturalOrder())).reversed());
+        return Collections.unmodifiableList(sorted);
+    }
+
+    public void setVaccinations(List<Vaccination> vaccinations) {
+        this.vaccinations = new HashSet<>(vaccinations);
+    }
+
+    public void addVaccination(Vaccination vaccination) {
+        getVaccinationsInternal().add(vaccination);
+        vaccination.setPet(this);
     }
 
 }
